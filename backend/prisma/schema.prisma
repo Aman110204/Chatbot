@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Laptop {
+  id        Int    @id @default(autoincrement())
+  name      String
+  brand     String
+  price     Int
+  ram       Int
+  storage   Int
+  processor String
+  gpu       String
+  battery   Int
+  weight    Float
+
+  cpuScore     Float
+  gpuScore     Float
+  batteryScore Float
+
+  purposes String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("laptops")
+}
+
+model ChatSession {
+  id        String   @id @default(cuid())
+  userId    String
+  messages  Json     @default("[]")
+  context   Json     @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("chat_sessions")
+}
+
+// Replaces the old Sequelize qa_questions table — now fully in Prisma
+model QaEntry {
+  id           Int      @id @default(autoincrement())
+  questionText String   @db.VarChar(500)
+  type         QaType   @default(TEXT)
+  options      Json?
+  answer       String?  @db.Text
+  tags         Json     @default("[]")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("qa_entries")
+}
+
+enum QaType {
+  TEXT
+  YES_NO
+  OPTIONS
+}
